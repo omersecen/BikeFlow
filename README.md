@@ -1,87 +1,82 @@
 # BikeFlow
 
-**Ömer Seçen** · CMP307 Database Management Systems
+**Ömer Seçen · CMP307 Database Management Systems · Time series forecasting**
 
-Can I predict how many bikes people will rent tomorrow using past rentals?
-I started with two years of Capital Bikeshare data from Washington, D.C.
-I chose the time series forecasting option for this project. The first part
-loads the records into PostgreSQL, checks the daily totals and prepares the
-data for a one-day-ahead forecast.
+How many rentals should a bike sharing service expect tomorrow? I used two years of Capital Bikeshare records from Washington, DC to compare linear regression with a simple rule that repeats last week's count. PostgreSQL prepares the inputs and stores each forecast. A Flask dashboard lets you replay any of the 92 test dates and compare the estimate with the recorded total.
 
-[Project workflow](docs/workflow.md) · [Database schema](sql/schema.sql) · [Forecast query](sql/forecast_data.sql)
+[How it works](docs/workflow.md) · [Architecture](docs/architecture.svg) · [Relational model](docs/er-diagram.svg) · [Postman collection](docs/BikeFlow.postman_collection.json)
 
-## Database design
+![BikeFlow shows 5,000 predicted rentals and 5,532 actual rentals on December 13, 2012](docs/dashboard.jpg)
 
-I put the holiday flag in `calendar` because it applies to the whole day.
-In `hourly_rentals`, a date and an hour together identify one record.
-The `daily_rentals` view joins the tables and adds up the rentals for each day.
-The primary key on `(rental_date, rental_hour)` also gives me an index starting
-with the date, so I did not add a separate date index to the hourly table.
+## Run with Docker
 
-```mermaid
-erDiagram
-    calendar ||--o{ hourly_rentals : has
-    calendar {
-        date rental_date PK
-        boolean is_holiday
-    }
-    hourly_rentals {
-        date rental_date PK, FK
-        smallint rental_hour PK
-        integer rental_count
-    }
-```
-
-## Run the first part
-
-I used Docker Compose on macOS. Run these commands in the project folder.
-The first command creates a local database password if you don't have one yet.
+Start Docker Desktop or Docker Engine with the Compose plugin. The setup script uses a POSIX shell, Git, curl and OpenSSL. The first run needs internet access to download the data, base images and Python packages.
 
 ```sh
-test -f .env || (umask 077 && echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env)
-mkdir -p data
-curl -fL 'https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip' -o data/bike-sharing.zip
-docker compose up -d --wait db
-docker compose run --rm --build loader
-docker compose exec -T db psql -U bikeflow -d bikeflow < sql/explore.sql
+git clone https://github.com/omersecen/BikeFlow.git
+cd BikeFlow
+sh start.sh
 ```
 
-The loader reads the hourly counts from `hour.csv`. It compares the totals
-calculated by PostgreSQL with `day.csv` before saving the changes.
-Running it twice skips records that already exist.
+Open [BikeFlow](http://127.0.0.1:8080/) or [Swagger UI](http://127.0.0.1:8080/docs/). If port 8080 is busy, run `BIKEFLOW_PORT=8081 sh start.sh` and use port 8081 in the links and examples.
 
-## First results
+On first use, [start.sh](start.sh) creates a random local database password in `.env` and downloads the UCI archive into `data/`. Keep both local. The script builds the web image, starts PostgreSQL, runs the loader and waits for the web service to pass its health check. The loader exits after verifying the import. It is safe to run the script again.
 
-| Year | Days | Total rentals | Average per day |
+I tested with PostgreSQL 16, Python 3.12, scikit-learn 1.7.2, Flask 3.1.3 and Psycopg 3.2.9 on macOS. See [requirements.txt](requirements.txt), [Dockerfile](Dockerfile) and [compose.yaml](compose.yaml). The web server listens on the host's loopback interface. PostgreSQL stays on the Compose network. This is a local demo with shared history and no sign-in.
+
+## Try a forecast
+
+1. Choose **Dec 13, 2012** and press **Run forecast**. The model estimates 5,000 rentals. The recorded total is 5,532.
+2. Move to **Dec 14** and run again. The new inputs now include the 5,532 rentals from Dec 13.
+3. Reload the page and open **History**. Both dates remain. Repeat Dec 13 to update its saved time without duplicating the row.
+4. Open **Performance** to compare both methods across all 92 days.
+
+The same request works in Swagger, Postman or a terminal.
+
+```sh
+curl -X POST http://127.0.0.1:8080/predict \
+  -H 'Content-Type: application/json' -d '{"date":"2012-12-13"}'
+curl http://127.0.0.1:8080/predictions
+docker compose exec -T db psql -U bikeflow -d bikeflow < sql/check_predictions.sql
+```
+
+| Method and path | Result |
+| --- | --- |
+| `POST /predict` | Predict, save and read back one day. Send a JSON date from 2012-10-01 through 2012-12-31. |
+| `GET /predictions` | List dates requested for this run, most recent request first. An empty list is expected on first launch. |
+| `GET /results` | Return model scores and the 92 evaluation rows. |
+| `GET /health` | Check database access and the evaluation row count. |
+
+A malformed date gives HTTP 400. A valid date outside the test period gives HTTP 422. The [OpenAPI file](static/openapi.json) describes the request and response fields.
+
+## What I measured
+
+The loader imported 17,379 hourly rows. On 76 dates the source contained fewer than 24 records. I checked all 731 SQL daily sums against `day.csv`. Every total matched. I kept the recorded hours and left missing hours unexplained.
+
+The first seven days provide history. I trained once on 632 days from January 8, 2011 through September 30, 2012. I then tested one day ahead from October 1 through December 31, 2012. Each new day uses the observed totals available through the previous day. This is a historical replay, so it cannot forecast a date outside the dataset.
+
+| Method | MAE (rentals/day) | RMSE (rentals/day) | Days closer |
 | --- | ---: | ---: | ---: |
-| 2011 | 365 | 1,243,103 | 3,405.8 |
-| 2012 | 366 | 2,049,576 | 5,599.9 |
+| Same weekday last week | 1,457.59 | 2,047.17 | 34 |
+| Linear regression | 964.47 | 1,287.32 | 58 |
 
-I found 17,379 hourly records. On 76 days there were fewer than 24 entries,
-so I checked all 731 daily totals against the original file. They all matched.
+Regression reduced mean absolute error by **33.8%**. Last week's count was closer on December 13. The largest regression error occurred on October 29, when only one hourly row and 22 rentals were recorded. I would check data coverage before relying on a forecast for staffing or bike allocation.
 
-## Preparing the forecast data
+## Verify the project
 
-The [SQL query](sql/forecast_data.sql) reads from the daily view. For each
-date, it looks up yesterday's count, the count a week earlier and the mean
-of the previous seven days. The first seven days provide the history, leaving
-724 dates to work with.
+Run these from the project directory while the application is running.
 
 ```sh
+docker compose exec -T web python -m unittest discover -s tests -v
+docker compose exec -T db psql -U bikeflow -d bikeflow < sql/explore.sql
 docker compose exec -T db psql -U bikeflow -d bikeflow < sql/forecast_data.sql
+docker compose exec -T web python benchmark.py
 ```
 
-For example, on December 13, 2012 the previous day's count was 5,319 and
-the previous Thursday's count was 5,375. The actual count of 5,532 is the
-answer I want the model to predict. I keep it in a separate target column.
+The five tests use a separate database schema. They check the split, all 724 input windows, bad requests, saved results after restarting the application, the page and API documentation. The [benchmark](benchmark.py) checks that grouping hourly rows and reading precomputed daily totals give identical inputs, then measures query execution time. Timings vary by computer.
 
-My next step is to compare a regression model with a simple guess that uses
-the rental count from the same weekday one week earlier. I plan to train on
-the earlier dates and test on the last three months of 2012.
-
-To stop the containers and keep the database, run `docker compose down`.
+Use `docker compose ps -a` and `docker compose logs loader web` to inspect startup. Run `docker compose down` to stop the services and keep the database volume. Keep your `.env` so the next `sh start.sh` uses the same password.
 
 ## Data source
 
-H. Fanaee-T, [Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset),
-UCI Machine Learning Repository, 2013. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+H. Fanaee-T, [Bike Sharing](https://doi.org/10.24432/C5W894), UCI Machine Learning Repository, 2013. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I aggregated the hourly counts by date and derived calendar and historical features. The setup script downloads the [original dataset](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset) from UCI.

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="681" viewBox="0 0 1240 681" font-family="Arial, Helvetica, sans-serif" role="img"><title>BikeFlow system architecture</title>
+<rect x="0" y="0" width="1240" height="681" rx="22" fill="#f2f7f2" stroke="none" stroke-width="2"/>
+<text x="42" y="55" font-size="32" fill="#125d4d" font-weight="700" text-anchor="start">BikeFlow system architecture</text>
+<text x="42" y="91" font-size="21" fill="#506b64" font-weight="400" text-anchor="start">One computer runs three Docker Compose services. PostgreSQL keeps its data in a named volume.</text>
+<text x="42" y="147" font-size="18" fill="#125d4d" font-weight="700" text-anchor="start">01     IMPORT AND TRAINING</text>
+<rect x="42" y="166" width="302" height="131" rx="14" fill="white" stroke="#cfdfd5" stroke-width="2"/>
+<text x="62" y="205" font-size="24" fill="#132f29" font-weight="700" text-anchor="start">Python loader</text>
+<text x="62" y="242" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">Read the UCI archive</text>
+<text x="62" y="271" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">Check 731 daily sums</text>
+<rect x="465" y="166" width="310" height="131" rx="14" fill="#125d4d" stroke="#125d4d" stroke-width="2"/>
+<text x="485" y="205" font-size="24" fill="#c3f890" font-weight="700" text-anchor="start">PostgreSQL 16</text>
+<text x="485" y="242" font-size="20" fill="white" font-weight="400" text-anchor="start">Group 17,379 hours</text>
+<text x="485" y="271" font-size="20" fill="white" font-weight="400" text-anchor="start">Build 724 input rows</text>
+<rect x="896" y="166" width="302" height="131" rx="14" fill="white" stroke="#cfdfd5" stroke-width="2"/>
+<text x="916" y="205" font-size="24" fill="#132f29" font-weight="700" text-anchor="start">Flask startup</text>
+<text x="916" y="242" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">Fit on 632 earlier dates</text>
+<text x="916" y="271" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">Evaluate 92 later dates</text>
+<path d="M354 238h100m-10 -9l10 9 -10 9" stroke="#125d4d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="404" y="218" font-size="18" fill="#125d4d" font-weight="700" text-anchor="middle">Insert</text>
+<path d="M785 238h100m-10 -9l10 9 -10 9" stroke="#125d4d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="835" y="218" font-size="18" fill="#125d4d" font-weight="700" text-anchor="middle">Select</text>
+<path d="M1047 297 V346 H622 V298 M612 310 L622 298 632 310" stroke="#125d4d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="834" y="335" font-size="19" fill="#125d4d" font-weight="700" text-anchor="middle">Store scores and 92 forecasts</text>
+<text x="42" y="400" font-size="18" fill="#125d4d" font-weight="700" text-anchor="start">02     FORECAST REQUEST</text>
+<rect x="42" y="422" width="302" height="131" rx="14" fill="white" stroke="#cfdfd5" stroke-width="2"/>
+<text x="62" y="461" font-size="24" fill="#132f29" font-weight="700" text-anchor="start">Browser or Swagger</text>
+<text x="62" y="498" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">Choose a test date</text>
+<text x="62" y="527" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">Review the saved result</text>
+<rect x="465" y="422" width="310" height="131" rx="14" fill="white" stroke="#cfdfd5" stroke-width="2"/>
+<text x="485" y="461" font-size="24" fill="#132f29" font-weight="700" text-anchor="start">Flask and scikit-learn</text>
+<text x="485" y="498" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">Read six features</text>
+<text x="485" y="527" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">Predict one day ahead</text>
+<rect x="896" y="422" width="302" height="131" rx="14" fill="#125d4d" stroke="#125d4d" stroke-width="2"/>
+<text x="916" y="461" font-size="24" fill="#c3f890" font-weight="700" text-anchor="start">PostgreSQL 16</text>
+<text x="916" y="498" font-size="20" fill="white" font-weight="400" text-anchor="start">Save the forecast</text>
+<text x="916" y="527" font-size="20" fill="white" font-weight="400" text-anchor="start">Join the actual count</text>
+<path d="M354 475h100m-10 -9l10 9 -10 9" stroke="#125d4d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="404" y="462" font-size="18" fill="#125d4d" font-weight="700" text-anchor="middle">POST</text>
+<path d="M454 509h-100m10 -9l-10 9 10 9" stroke="#125d4d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="404" y="537" font-size="18" fill="#125d4d" font-weight="700" text-anchor="middle">JSON</text>
+<path d="M785 475h100m-10 -9l10 9 -10 9" stroke="#125d4d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="835" y="462" font-size="18" fill="#125d4d" font-weight="700" text-anchor="middle">SQL</text>
+<path d="M885 509h-100m10 -9l-10 9 10 9" stroke="#125d4d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="835" y="537" font-size="18" fill="#125d4d" font-weight="700" text-anchor="middle">Rows</text>
+<text x="42" y="609" font-size="20" fill="#125d4d" font-weight="700" text-anchor="start">Browser to Flask</text>
+<text x="42" y="640" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">HTTP on localhost, port 8080</text>
+<text x="465" y="609" font-size="20" fill="#125d4d" font-weight="700" text-anchor="start">Python to PostgreSQL</text>
+<text x="465" y="640" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">Psycopg over TCP, port 5432</text>
+<text x="896" y="609" font-size="20" fill="#125d4d" font-weight="700" text-anchor="start">History</text>
+<text x="896" y="640" font-size="20" fill="#506b64" font-weight="400" text-anchor="start">GET /predictions</text>
+</svg>
