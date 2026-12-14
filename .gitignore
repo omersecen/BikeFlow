@@ -18,3 +18,7 @@ report-draft/
 *.rar
 *.sql.gz
 *.dump
+tmp/
+output/
+*.aiff
+*.mp4

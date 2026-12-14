@@ -1,5 +1,14 @@
 name: bikeflow
 
+x-python: &python
+  build: .
+  image: bikeflow-app:local
+  environment:
+    PGHOST: db
+    PGDATABASE: bikeflow
+    PGUSER: bikeflow
+    PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
 services:
   db:
     image: postgres:16-alpine
@@ -17,17 +26,27 @@ services:
       retries: 20
 
   loader:
-    build: .
+    <<: *python
+    command: ["python", "load_data.py"]
     depends_on:
       db:
         condition: service_healthy
-    environment:
-      PGHOST: db
-      PGDATABASE: bikeflow
-      PGUSER: bikeflow
-      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - ./data:/data:ro
+
+  web:
+    <<: *python
+    depends_on:
+      loader:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${BIKEFLOW_PORT:-8080}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      start_period: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   bikeflow_data:

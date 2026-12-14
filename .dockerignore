@@ -1,3 +1,10 @@
 *
 !requirements.txt
+!app.py
+!model.py
 !load_data.py
+!benchmark.py
+!tests/
+!sql/
+!templates/
+!static/

@@ -1,0 +1,42 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "BikeFlow API",
+    "version": "1.0",
+    "description": "Replay one day between 2012-10-01 and 2012-12-31. Try POST /predict, then GET /predictions to check the save."
+  },
+  "paths": {
+    "/predict": {"post": {
+      "summary": "Run and save a one-day forecast",
+      "description": "Repeating a date updates its saved time. Inputs are read from PostgreSQL.",
+      "requestBody": {"required":true, "content":{"application/json":{"schema":{"type":"object","required":["date"],"properties":{"date":{"type":"string","format":"date","example":"2012-12-13"}}}}}},
+      "responses": {
+        "200":{"description":"Saved forecast and observed rentals","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Day"}}}},
+        "400":{"description":"Invalid date or JSON"},
+        "422":{"description":"Date outside the evaluation period"},
+        "503":{"description":"Database unavailable"}
+      }
+    }},
+    "/predictions": {"get": {
+      "summary": "List dates requested by users, most recent first",
+      "responses":{"200":{"description":"Saved dates","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/Day"}}}}}}
+    }},
+    "/results": {"get":{
+      "summary":"Read the training period, error metrics and all 92 test dates",
+      "responses":{"200":{"description":"Evaluation","content":{"application/json":{"schema":{"type":"object","properties":{"model":{"type":"object"},"days":{"type":"array","items":{"$ref":"#/components/schemas/Day"}}}}}}}}
+    }},
+    "/health": {"get":{"summary":"Check database and model readiness","responses":{"200":{"description":"All 92 predictions available"},"503":{"description":"Incomplete or offline"}}}}
+  },
+  "components":{"schemas":{"Day":{
+    "type":"object","properties":{
+      "rental_date":{"type":"string","format":"date"},
+      "forecast":{"type":"number"},
+      "actual":{"type":"integer"},
+      "baseline":{"type":"integer"},
+      "rentals_yesterday":{"type":"integer"},
+      "previous_7_day_mean":{"type":"number"},
+      "is_holiday":{"type":"boolean"},
+      "requested_at":{"type":"string","format":"date-time","nullable":true}
+    }
+  }}}
+}

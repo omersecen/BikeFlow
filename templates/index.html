@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BikeFlow · Daily rental forecast</title>
+  <link rel="icon" href="/static/bike.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="shell bar">
+    <a class="brand" href="#forecast"><img src="/static/bike.svg" width="38" alt="">BikeFlow</a>
+    <nav aria-label="Main">
+      <a href="#forecast">Forecast</a><a href="#performance">Performance</a><a href="#history">History</a>
+    </nav>
+    <div class="tools"><span id="status">Connecting</span>
+      <a href="/docs/" target="_blank" rel="noopener">API docs <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <div id="error" role="alert" hidden></div>
+  <section id="forecast" hidden>
+    <div class="top">
+      <div><h1>Rental forecast</h1><p>Capital Bikeshare · Washington, DC · Oct–Dec 2012</p></div>
+      <div class="controls">
+        <div class="picker">
+          <button id="prev" aria-label="Previous day">‹</button>
+          <div class="select-wrap">
+            <svg viewBox="0 0 24 24" width="17" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+            <span id="day-label"></span><select aria-label="Forecast date" id="day"></select>
+          </div>
+          <button id="next" aria-label="Next day">›</button>
+        </div>
+        <button class="primary" id="run"><svg width="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8Z"/></svg><span>Run forecast</span></button>
+      </div>
+    </div>
+    <div class="hero">
+      <article class="prediction">
+        <div class="headline"><span>Predicted rentals</span><small>Linear regression</small></div>
+        <strong id="estimate"></strong>
+        <div class="dayname" id="date-full"></div>
+        <img src="/static/ride.svg" alt="">
+        <div class="observed"><div>Actual rentals<b id="actual"></b></div><div>Absolute error<b id="gap"></b></div></div>
+      </article>
+      <article class="chart-panel">
+        <div class="row">
+          <h2>Demand over time</h2>
+          <div class="switch" aria-label="Chart range">
+            <button data-days="14">14D</button><button data-days="30">30D</button><button data-days="92">All</button>
+          </div>
+        </div>
+        <div class="legend"><span>Actual</span><span>Forecast</span></div>
+        <div class="plot" id="plot"></div>
+        <div id="readout" class="readout"></div>
+      </article>
+    </div>
+    <div class="row heading"><h2>Forecast inputs</h2><span id="asof"></span></div>
+    <div class="input-grid" id="inputs"></div>
+    <div class="row heading"><h2>Recent forecasts</h2><a class="link" href="#history">View history →</a></div>
+    <div id="recent"></div>
+  </section>
+  <section id="performance" hidden>
+    <div class="top"><div><h1>Model performance</h1><p>One-day forecasts from October 1 to December 31, 2012</p></div>
+      <button class="secondary download">Export test data ↓</button>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <article class="comparison">
+      <h2>Regression vs. last week</h2>
+      <p>Each day, the baseline predicts the rental count from seven days earlier. Lower errors are better.</p>
+      <div id="bars"></div>
+    </article>
+    <div class="split">
+      <article><h2>How the test works</h2><p>I fitted linear regression once using 632 dates, from January 8, 2011 through September 30, 2012. Both methods use only earlier counts and known calendar information.</p><p>The first seven days provide history. Each new observation becomes available for the following day.</p></article>
+      <article id="miss"></article>
+    </div>
+  </section>
+  <section id="history" hidden>
+    <div class="top"><div><h1>Forecast history</h1><p>Each new run saves its date and forecast in PostgreSQL.</p></div>
+      <a class="primary" href="#forecast">Go to forecast →</a></div>
+    <div class="row heading">
+      <div class="switch"><button data-list="saved">Saved dates</button><button data-list="all">All test days</button></div>
+      <select id="month" aria-label="Filter by month"><option value="">All months</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+    </div>
+    <div id="records"></div>
+  </section>
+</main>
+<footer class="shell"><span>BikeFlow · CMP307</span><span>Data from <a href="https://doi.org/10.24432/C5W894">UCI Bike Sharing ↗</a></span></footer>
+<div role="status" id="notice" hidden></div>
+<noscript>Please enable JavaScript to explore forecasts.</noscript>
+</body>
+</html>
