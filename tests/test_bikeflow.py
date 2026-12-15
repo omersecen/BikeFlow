@@ -74,6 +74,13 @@ class BikeFlowTest(unittest.TestCase):
         self.assertEqual(len(after_restart), 3)
         self.assertEqual(after_restart[0], latest)
 
+    def test_oversized_request_returns_json(self):
+        response = self.client.post("/predict", json={
+            "date": "2012-12-13", "padding": "x" * 4096
+        })
+        self.assertEqual(response.status_code, 413)
+        self.assertIn("4 KB", response.get_json()["error"])
+
     def test_ui_and_documentation(self):
         for path in ("/", "/health", "/docs/", "/static/openapi.json"):
             result = self.client.get(path)

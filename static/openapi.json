@@ -13,6 +13,7 @@
       "responses": {
         "200":{"description":"Saved forecast and observed rentals","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Day"}}}},
         "400":{"description":"Invalid date or JSON"},
+        "413":{"description":"Request body exceeds 4 KB"},
         "422":{"description":"Date outside the evaluation period"},
         "503":{"description":"Database unavailable"}
       }

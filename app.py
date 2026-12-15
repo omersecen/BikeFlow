@@ -109,4 +109,8 @@ def create_app():
         app.logger.error("Database request failed (%s)", type(exc).__name__)
         return jsonify(error="Database unavailable. Please try again."), 503
 
+    @app.errorhandler(413)
+    def request_too_large(exc):
+        return jsonify(error="The request body must be at most 4 KB."), 413
+
     return app
