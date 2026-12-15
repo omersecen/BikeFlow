@@ -1,6 +1,14 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+if ! docker compose version >/dev/null 2>&1; then
+    printf '%s\n' "Install Docker Desktop or Docker Engine with the Compose plugin." >&2
+    exit 1
+fi
+if ! docker info >/dev/null 2>&1; then
+    printf '%s\n' "Start Docker and wait for it to be ready, then run sh start.sh again." >&2
+    exit 1
+fi
 if [ ! -f .env ]; then
     password=$(openssl rand -hex 24)
     (umask 077 && printf 'POSTGRES_PASSWORD=%s\n' "$password" > .env)
