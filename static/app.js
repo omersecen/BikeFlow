@@ -15,6 +15,11 @@ const icons = [
 
 async function api(path, options) {
   const response = await fetch(path, options);
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const detail = response.ok ? 'unexpected response' : 'HTTP ' + response.status;
+    throw new Error('Could not load forecasts (' + detail + ').');
+  }
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'Could not load forecasts.');
   return result;
