@@ -24,7 +24,7 @@
     }},
     "/results": {"get":{
       "summary":"Read the training period, error metrics and all 92 test dates",
-      "responses":{"200":{"description":"Evaluation","content":{"application/json":{"schema":{"type":"object","properties":{"model":{"type":"object"},"days":{"type":"array","items":{"$ref":"#/components/schemas/Day"}}}}}}}}
+      "responses":{"200":{"description":"Evaluation","content":{"application/json":{"schema":{"type":"object","properties":{"model":{"$ref":"#/components/schemas/ModelRun"},"days":{"type":"array","items":{"$ref":"#/components/schemas/Day"}}}}}}}}
     }},
     "/health": {"get":{"summary":"Check database and model readiness","responses":{"200":{"description":"All 92 predictions available"},"503":{"description":"Incomplete or offline"}}}}
   },
@@ -38,6 +38,24 @@
       "previous_7_day_mean":{"type":"number"},
       "is_holiday":{"type":"boolean"},
       "requested_at":{"type":"string","format":"date-time","nullable":true}
+    }
+  },
+  "ModelRun": {
+    "type": "object",
+    "properties": {
+      "run_id": {"type":"integer"},
+      "model_name": {"type":"string","example":"Linear regression"},
+      "trained_at": {"type":"string","format":"date-time"},
+      "train_start": {"type":"string","format":"date"},
+      "train_end": {"type":"string","format":"date"},
+      "test_start": {"type":"string","format":"date"},
+      "test_end": {"type":"string","format":"date"},
+      "train_size": {"type":"integer","example":632},
+      "test_size": {"type":"integer","example":92},
+      "mae": {"type":"number","description":"Mean absolute error in rentals per day"},
+      "rmse": {"type":"number","description":"Root mean squared error in rentals per day"},
+      "baseline_mae": {"type":"number"},
+      "baseline_rmse": {"type":"number"}
     }
   }}}
 }
