@@ -10,7 +10,7 @@ How many rentals should a bike sharing service expect tomorrow? I used two years
 
 ## Run with Docker
 
-Start Docker Desktop or Docker Engine with the Compose plugin. The setup script uses a POSIX shell, Git, curl and OpenSSL. The first run needs internet access to download the data, base images and Python packages.
+Start Docker Desktop or Docker Engine with the Compose plugin. Use Git to clone the repository. The setup script uses a POSIX shell, curl and OpenSSL. The first run needs internet access to download the data, base images and Python packages.
 
 ```sh
 git clone https://github.com/omersecen/BikeFlow.git
@@ -73,9 +73,26 @@ docker compose exec -T db psql -U bikeflow -d bikeflow < sql/forecast_data.sql
 docker compose exec -T web python benchmark.py
 ```
 
-The five tests use a separate database schema. They check the split, all 724 input windows, bad requests, saved results after restarting the application, the page and API documentation. The [benchmark](benchmark.py) checks that grouping hourly rows and reading precomputed daily totals give identical inputs, then measures query execution time. Timings vary by computer.
+The integration tests use a separate database schema. They check the split, all 724 input windows, invalid and oversized requests, saved results after restarting the application, the page and API documentation. The [benchmark](benchmark.py) checks that grouping hourly rows and reading precomputed daily totals give identical inputs, then measures query execution time. Timings vary by computer.
 
 Use `docker compose ps -a` and `docker compose logs loader web` to inspect startup. Run `docker compose down` to stop the services and keep the database volume. Keep your `.env` so the next `sh start.sh` uses the same password.
+
+## Inspect one date in PostgreSQL
+
+Start with the December 13 example in the dashboard. Run the query below to see how many hourly observations make up that day's total and how the saved estimate compares with it. The `requested_at` column shows when the date was last requested. Evaluation rows start with a null request time.
+
+```sh
+docker compose exec -T db psql -U bikeflow -d bikeflow <<'SQL'
+SELECT d.rental_date, d.hours_recorded, d.total_rentals AS actual,
+       p.run_id, ROUND(p.forecast::numeric) AS forecast, p.requested_at
+FROM daily_rentals AS d
+JOIN predictions AS p USING (rental_date)
+WHERE d.rental_date = DATE '2012-12-13'
+ORDER BY p.run_id DESC;
+SQL
+```
+
+For a wider check, [explore.sql](sql/explore.sql) reports yearly totals, monthly rental counts and days with missing hourly observations.
 
 ## Data source
 
